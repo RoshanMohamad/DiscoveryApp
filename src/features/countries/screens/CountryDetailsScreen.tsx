@@ -220,7 +220,7 @@ const FactsTab = ({
   );
   return (
     <View style={[styles.section, styles.factList]}>
-      {facts.map((fact, index) => (
+      {facts.map(fact => (
         <View key={fact.label} style={styles.factsCard}>
           <InfoRow icon={fact.icon} label={fact.label} value={fact.value} />
         </View>

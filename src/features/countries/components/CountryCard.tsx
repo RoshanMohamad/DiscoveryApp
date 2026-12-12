@@ -24,8 +24,8 @@ const makeStyles = (theme: Theme) =>
       backgroundColor: theme.colors.glass,
       borderColor: theme.colors.glassBorder,
       borderWidth: 1,
-      borderRadius: theme.radius.md,
-      padding: theme.spacing.sm + theme.spacing.xs,
+      borderRadius: theme.radius.lg,
+      padding: theme.spacing.md,
     },
     press: {
       flex: 1,

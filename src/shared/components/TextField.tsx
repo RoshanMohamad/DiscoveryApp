@@ -1,9 +1,10 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
   Pressable,
   StyleSheet,
   TextInput,
   View,
+  type TextInputFocusEvent,
   type TextInputProps,
 } from 'react-native';
 import Feather from '@react-native-vector-icons/feather';
@@ -31,6 +32,12 @@ const makeStyles = (theme: Theme) =>
       borderRadius: theme.radius.md,
       paddingHorizontal: theme.spacing.md,
       backgroundColor: theme.colors.glass,
+    },
+    // Focus highlight: violet edge and a slightly lifted fill. Colours only, so
+    // nothing about the layout or native view changes while the user types.
+    fieldFocused: {
+      borderColor: theme.colors.primary,
+      backgroundColor: theme.colors.primaryMuted,
     },
     fieldError: { borderColor: theme.colors.danger },
     icon: { marginRight: theme.spacing.sm },
@@ -62,16 +69,38 @@ export const TextField = ({
   const theme = useTheme();
   const styles = useMemo(() => makeStyles(theme), [theme]);
   const [hidden, setHidden] = useState(true);
+  const [focused, setFocused] = useState(false);
   const isPassword = secureTextEntry === true;
+
+  // Keep the latest caller handlers in refs so the handlers we give TextInput
+  // never change identity between renders (react-hook-form relies on onBlur).
+  const onFocusRef = useRef(rest.onFocus);
+  const onBlurRef = useRef(rest.onBlur);
+  onFocusRef.current = rest.onFocus;
+  onBlurRef.current = rest.onBlur;
+  const handleFocus = useCallback((event: TextInputFocusEvent) => {
+    setFocused(true);
+    onFocusRef.current?.(event);
+  }, []);
+  const handleBlur = useCallback((event: TextInputFocusEvent) => {
+    setFocused(false);
+    onBlurRef.current?.(event);
+  }, []);
 
   return (
     <View style={styles.container}>
-      <View style={[styles.field, error ? styles.fieldError : null]}>
+      <View
+        style={[
+          styles.field,
+          focused ? styles.fieldFocused : null,
+          error ? styles.fieldError : null,
+        ]}
+      >
         {icon ? (
           <Feather
             name={icon}
             size={theme.iconSize.md}
-            color={theme.colors.textMuted}
+            color={focused ? theme.colors.primary : theme.colors.textMuted}
             style={styles.icon}
           />
         ) : null}
@@ -80,6 +109,8 @@ export const TextField = ({
           placeholder={label}
           placeholderTextColor={theme.colors.textMuted}
           {...rest}
+          onFocus={handleFocus}
+          onBlur={handleBlur}
           secureTextEntry={isPassword && hidden}
           style={[styles.input, style]}
         />

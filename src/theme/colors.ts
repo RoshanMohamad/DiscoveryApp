@@ -8,6 +8,8 @@ export type ColorPalette = {
   textOnPrimary: string;
   primary: string;
   primaryMuted: string;
+  /** Light violet for links on top of photos (the normal primary is too dark there). */
+  linkOnImage: string;
   danger: string;
   success: string;
   favourite: string;
@@ -31,6 +33,7 @@ export const lightColors: ColorPalette = {
   textOnPrimary: '#FFFFFF',
   primary: '#5B4BF5',
   primaryMuted: '#E1DEFF',
+  linkOnImage: '#C4B8FF',
   danger: '#D93025',
   success: '#1E8E3E',
   favourite: '#E8384F',
@@ -50,6 +53,7 @@ export const darkColors: ColorPalette = {
   textOnPrimary: '#FFFFFF',
   primary: '#6C5CFF',
   primaryMuted: '#34308F',
+  linkOnImage: '#C4B8FF',
   danger: '#FF6B7A',
   success: '#4CC774',
   favourite: '#FF4D6D',
@@ -70,8 +74,8 @@ export const withAlpha = (hex: string, alpha: number): string => {
 
 /** Brand gradient for primary buttons (two stops, left -> right). */
 export const primaryGradient = {
-  light: ['#7A6CFF', '#5B4BF5'],
-  dark: ['#8576FF', '#5B4BF5'],
+  light: ['#1FA8FF', '#5B4BF5'],
+  dark: ['#14B8FF', '#6A3BFF'],
 } as const;
 
 /** Page background: a soft diagonal wash instead of one flat colour. */

@@ -19,7 +19,12 @@ const makeStyles = (theme: Theme) =>
       borderColor: theme.colors.glassBorder,
       backgroundColor: theme.colors.glass,
     },
-    value: { marginTop: theme.spacing.xs, textAlign: 'center', fontSize: 13, lineHeight: 18 },
+    value: {
+      marginTop: theme.spacing.xs,
+      textAlign: 'center',
+      fontSize: 13,
+      lineHeight: 18,
+    },
   });
 
 /** One of the three headline numbers under the country title. */

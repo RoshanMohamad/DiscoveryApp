@@ -76,12 +76,14 @@ export const LoginForm = ({ onSubmit, onForgotPassword }: Props) => {
         onPress={onForgotPassword}
         style={styles.forgot}
       >
-        <AppText variant="caption" style={{ color: theme.colors.primary }}>
+        <AppText variant="caption" style={{ color: theme.colors.linkOnImage }}>
           Forgot password?
         </AppText>
       </Pressable>
       <Button
         title="Sign In"
+        icon="arrow-right"
+        iconPosition="right"
         loading={isSubmitting}
         onPress={handleSubmit(onSubmit)}
       />

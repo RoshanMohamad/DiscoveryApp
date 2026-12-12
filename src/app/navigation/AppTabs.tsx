@@ -2,6 +2,8 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import Feather from '@react-native-vector-icons/feather';
+import LinearGradient from 'react-native-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FavouritesScreen } from '../../features/favourites/screens/FavouritesScreen';
 import { ProfileScreen } from '../../features/settings/screens/ProfileScreen';
 import { radius, spacing, useTheme } from '../../theme';
@@ -31,6 +33,9 @@ const styles = StyleSheet.create({
     left: -spacing.lg,
     right: -spacing.lg,
     borderRadius: radius.pill,
+    shadowOpacity: 0.6,
+    shadowRadius: 10,
+    elevation: 6,
   },
 });
 
@@ -41,14 +46,18 @@ const makeTabIcon = (routeName: keyof AppTabParamList) =>
     return (
       <View>
         {focused ? (
-          <View
-            style={[
-              styles.pill,
-              { backgroundColor: theme.colors.primaryMuted },
-            ]}
+          <LinearGradient
+            colors={[...theme.gradients.primary]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[styles.pill, { shadowColor: theme.colors.primary }]}
           />
         ) : null}
-        <Feather name={TAB_ICONS[routeName]} color={color} size={size} />
+        <Feather
+          name={TAB_ICONS[routeName]}
+          color={focused ? theme.colors.textOnPrimary : color}
+          size={size}
+        />
       </View>
     );
   };
@@ -59,14 +68,20 @@ const TAB_BAR_ICONS = {
   [ROUTES.ProfileTab]: makeTabIcon(ROUTES.ProfileTab),
 };
 
+/** Tab content height, without the bottom safe-area inset. */
+const TAB_BAR_CONTENT_HEIGHT = 60;
+
 export const AppTabs = () => {
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
+  // Keep labels off the gesture bar / system buttons.
+  const bottomInset = Math.max(insets.bottom, spacing.sm);
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
         // Each tab draws its own in-screen title, so no native header.
         headerShown: false,
-        tabBarActiveTintColor: theme.colors.primary,
+        tabBarActiveTintColor: theme.colors.text,
         tabBarInactiveTintColor: theme.colors.textMuted,
         tabBarIcon: TAB_BAR_ICONS[route.name],
         tabBarStyle: {
@@ -75,9 +90,9 @@ export const AppTabs = () => {
           borderTopWidth: 1,
           borderTopLeftRadius: radius.lg,
           borderTopRightRadius: radius.lg,
-          height: 68,
+          height: TAB_BAR_CONTENT_HEIGHT + bottomInset,
           paddingTop: spacing.xs,
-          paddingBottom: spacing.sm,
+          paddingBottom: bottomInset,
           display: 'flex',
         },
         tabBarLabelStyle: {

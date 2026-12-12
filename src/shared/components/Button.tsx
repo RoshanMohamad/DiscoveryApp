@@ -41,9 +41,9 @@ const makeStyles = (theme: Theme) =>
     },
     gradient: StyleSheet.absoluteFill,
     secondary: {
-      backgroundColor: 'transparent',
+      backgroundColor: theme.colors.glass,
       borderWidth: 1,
-      borderColor: theme.colors.border,
+      borderColor: theme.colors.glassBorder,
     },
     danger: {
       backgroundColor: withAlpha(theme.colors.danger, 0.14),
