@@ -10,13 +10,43 @@ import {
   signedOut,
   type AuthUser,
 } from './authSlice';
-import type { LoginValues } from './schemas';
+import type { LoginValues, RegisterValues } from './schemas';
+import {
+  getLocalProfile,
+  hasLocalAccount,
+  registerLocalAccount,
+  verifyLocalAccount,
+} from './services/localAccounts';
 import { clearTokens, getTokens, saveTokens } from './services/tokenStorage';
 
 /**
- * Login flow in one place: call the API, store tokens in Keychain, then put
- * the (non-secret) profile in Redux. If any step fails the user stays signed
- * out and gets a readable message.
+ * Sessions for accounts created on this phone have no server tokens. We store
+ * a marker instead ("local:<username>") so restoreSession knows to look the
+ * profile up locally rather than call /auth/me. It carries no secret.
+ */
+const LOCAL_TOKEN_PREFIX = 'local:';
+
+/**
+ * Register on this phone (DummyJSON can't keep new users). Rejects with a
+ * readable message, e.g. when the username already exists.
+ */
+export const registerAccount = createAsyncThunk<
+  void,
+  Omit<RegisterValues, 'confirmPassword'>,
+  { rejectValue: string }
+>('auth/registerAccount', async (values, { rejectWithValue }) => {
+  try {
+    await registerLocalAccount(values);
+  } catch (error) {
+    return rejectWithValue(getErrorMessage(error));
+  }
+});
+
+/**
+ * Login flow in one place. Accounts made on this phone are checked first; if
+ * the username isn't one of ours we fall through to DummyJSON (emilys etc.).
+ * Either way tokens go to the Keychain and only the (non-secret) profile goes
+ * to Redux. If any step fails the user stays signed out with a readable message.
  */
 export const signIn = createAsyncThunk<
   AuthUser,
@@ -24,6 +54,23 @@ export const signIn = createAsyncThunk<
   { rejectValue: string }
 >('auth/signIn', async (values, { dispatch, rejectWithValue }) => {
   try {
+    if (await hasLocalAccount(values.username)) {
+      const profile = await verifyLocalAccount(
+        values.username,
+        values.password,
+      );
+      if (!profile) {
+        // A local username never falls through to DummyJSON.
+        return rejectWithValue('Invalid credentials');
+      }
+      await saveTokens({
+        accessToken: `${LOCAL_TOKEN_PREFIX}${profile.username}`,
+        refreshToken: `${LOCAL_TOKEN_PREFIX}${profile.username}`,
+      });
+      dispatch(signedIn(profile));
+      return profile;
+    }
+
     // track:false keeps the response (it holds the tokens) out of the Redux store.
     const result = await dispatch(
       authApi.endpoints.login.initiate(
@@ -75,7 +122,19 @@ export const restoreSession = createAsyncThunk<void, void>(
       ).unwrap();
 
     try {
-      if (!(await getTokens())) {
+      const stored = await getTokens();
+      if (!stored) {
+        return;
+      }
+      if (stored.accessToken.startsWith(LOCAL_TOKEN_PREFIX)) {
+        const profile = await getLocalProfile(
+          stored.accessToken.slice(LOCAL_TOKEN_PREFIX.length),
+        );
+        if (profile) {
+          dispatch(signedIn(profile));
+        } else {
+          await clearTokens();
+        }
         return;
       }
       let me;

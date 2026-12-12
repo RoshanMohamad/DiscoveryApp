@@ -40,3 +40,10 @@
 - Details hero uses one scenic photo for every country (the API has no per-country photos); the country's own flag is shown on it.
 - Share: the in-app sheet shows the deep link with Copy and WhatsApp / Messages / Telegram targets (deep links into those apps) and "More" = the native `Share.share` sheet. If an app is not installed it falls back to `Share.share`, so the spec requirement still holds.
 - Tab bar active tab is a rounded pill (`tabBarActiveBackgroundColor`).
+
+## Local registration (decision, 12 Dec)
+- DummyJSON `/users/add` is simulated, so a new user could never log in. Roshan asked for "real" registration.
+- Options considered: (A) keep simulated, (B) accounts stored on the phone, (C) real backend (Firebase/Supabase). Chose B: no new library, no backend, small enough to explain.
+- Accounts live in the Keychain (service `passport.auth.localAccounts`), not MMKV/Redux, because they contain a password. Login checks local accounts first; unknown usernames fall through to DummyJSON (`emilys`). A local username with a wrong password never falls through.
+- A local session stores a marker token `local:<username>` in the token Keychain entry; `restoreSession` sees the prefix and loads the profile locally instead of calling `/auth/me`.
+- Trade-off: accounts exist only on that phone/install. Passwords are stored plain inside the encrypted Keychain rather than hashed (hashing would mean a crypto library or hand-rolled SHA).

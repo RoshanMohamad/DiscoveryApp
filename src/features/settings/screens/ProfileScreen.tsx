@@ -25,7 +25,10 @@ const AVATAR_SIZE = 96;
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
     screen: { padding: 0 },
-    title: { paddingHorizontal: theme.spacing.lg, paddingTop: theme.spacing.lg },
+    title: {
+      paddingHorizontal: theme.spacing.lg,
+      paddingTop: theme.spacing.lg,
+    },
     body: { flex: 1, paddingHorizontal: theme.spacing.lg },
     identity: {
       alignItems: 'center',
@@ -124,11 +127,15 @@ export const ProfileScreen = ({
     />
   );
 
-  const fullName = user ? `${user.firstName} ${user.lastName}` : 'Profile';
+  const fullName = user
+    ? `${user.firstName} ${user.lastName}`.trim()
+    : 'Profile';
 
   return (
     <Screen style={styles.screen}>
-      <AppText variant="title" style={styles.title}>Profile</AppText>
+      <AppText variant="title" style={styles.title}>
+        Profile
+      </AppText>
       <View style={styles.body}>
         <View style={styles.identity}>
           <View style={styles.avatar}>
