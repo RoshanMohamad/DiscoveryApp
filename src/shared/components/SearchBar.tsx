@@ -18,7 +18,7 @@ const makeStyles = (theme: Theme) =>
       minHeight: theme.minTouchSize,
       borderRadius: theme.radius.md,
       borderWidth: 1,
-      // Always-on violet glow edge, as in the design (no focus state to manage).
+      // Always-on green glow edge, as in the design (no focus state to manage).
       borderColor: theme.colors.primary,
       backgroundColor: theme.colors.glass,
       paddingHorizontal: theme.spacing.md,

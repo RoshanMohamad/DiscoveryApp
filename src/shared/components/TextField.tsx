@@ -33,7 +33,7 @@ const makeStyles = (theme: Theme) =>
       paddingHorizontal: theme.spacing.md,
       backgroundColor: theme.colors.glass,
     },
-    // Focus highlight: violet edge and a slightly lifted fill. Colours only, so
+    // Focus highlight: green edge and a slightly lifted fill. Colours only, so
     // nothing about the layout or native view changes while the user types.
     fieldFocused: {
       borderColor: theme.colors.primary,

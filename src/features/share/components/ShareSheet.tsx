@@ -44,7 +44,7 @@ const TARGETS: readonly Target[] = [
     color: '#229ED9',
     url: m => `tg://msg?text=${encodeURIComponent(m)}`,
   },
-  { label: 'More', icon: 'more-horizontal', color: '#A8A6D6', url: null },
+  { label: 'More', icon: 'more-horizontal', color: '#9DB39A', url: null },
 ];
 
 const COPIED_MS = 1500;

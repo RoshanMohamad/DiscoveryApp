@@ -47,7 +47,7 @@ export const buildTheme = (isDark: boolean): Theme => {
       screen: isDark ? screenGradient.dark : screenGradient.light,
       primary: isDark ? primaryGradient.dark : primaryGradient.light,
       fadeToBackground: [withAlpha(colors.background, 0), colors.background],
-      scrim: ['rgba(120, 80, 220, 0.30)', 'rgba(30, 20, 90, 0.55)'],
+      scrim: ['rgba(30, 74, 52, 0.30)', 'rgba(10, 30, 20, 0.60)'],
     },
   };
 };

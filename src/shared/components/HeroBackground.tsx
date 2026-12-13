@@ -23,7 +23,7 @@ import { useTheme } from '../../theme';
 type Props = ViewProps & {
   /** Photo to show. Ignored when `twilight` is set. */
   source?: ImageSourcePropType;
-  /** Draw the purple twilight mountain scene (vector artwork) instead of a photo. */
+  /** Draw the green twilight mountain scene (vector artwork) instead of a photo. */
   twilight?: boolean;
   /** Darken the photo so text on top stays readable. */
   scrim?: boolean;
@@ -54,7 +54,7 @@ const STARS = [
 ] as const;
 
 /**
- * Hand-drawn dusk scene: indigo sky glowing pink at the horizon with three
+ * Hand-drawn dusk scene: forest-green sky glowing sand-gold at the horizon with three
  * mountain ridges. Illustration colours are fixed on purpose (artwork, not UI).
  */
 const TwilightScene = () => (
@@ -65,10 +65,10 @@ const TwilightScene = () => (
   >
     <Defs>
       <SvgGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-        <Stop offset="0" stopColor="#140E4F" />
-        <Stop offset="0.5" stopColor="#4A2C9C" />
-        <Stop offset="0.8" stopColor="#9B4DB5" />
-        <Stop offset="1" stopColor="#E0709F" />
+        <Stop offset="0" stopColor="#0E2419" />
+        <Stop offset="0.5" stopColor="#1E4A34" />
+        <Stop offset="0.8" stopColor="#5C8A5E" />
+        <Stop offset="1" stopColor="#D6A468" />
       </SvgGradient>
     </Defs>
     <Path d="M0 0H400V230H0Z" fill="url(#sky)" />
@@ -84,16 +84,16 @@ const TwilightScene = () => (
     ))}
     <Path
       d="M0 150L50 108L95 140L150 82L210 135L265 92L320 140L370 104L400 124V230H0Z"
-      fill="#4A2F94"
+      fill="#3D6B4C"
       opacity={0.95}
     />
     <Path
       d="M0 178L60 136L120 172L190 118L250 166L310 130L400 172V230H0Z"
-      fill="#2A1C6C"
+      fill="#244A35"
     />
     <Path
       d="M0 204L70 166L140 198L220 160L300 198L360 172L400 192V230H0Z"
-      fill="#190F4D"
+      fill="#123022"
     />
   </Svg>
 );
