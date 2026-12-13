@@ -27,7 +27,6 @@ import { getErrorMessage } from '../../../shared/utils/errors';
 import { showNotAvailable } from '../../../shared/utils/notAvailable';
 import { spacing, useTheme, type Theme } from '../../../theme';
 import { CountryCard } from '../components/CountryCard';
-import { RegionChips } from '../components/RegionChips';
 import { RegionFilterSheet } from '../components/RegionFilterSheet';
 import { useGetCountriesQuery } from '../countriesApi';
 import { ALL_REGIONS } from '../regionIcons';
@@ -256,11 +255,6 @@ export const HomeScreen = () => {
               />
             </Pressable>
           </View>
-          <RegionChips
-            regions={regions}
-            selected={region}
-            onSelect={setRegion}
-          />
           <RegionFilterSheet
             visible={sheetOpen}
             regions={regions}

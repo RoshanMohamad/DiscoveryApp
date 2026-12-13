@@ -96,7 +96,9 @@ describe('HomeScreen', () => {
     await renderWithStore(<HomeScreen />);
     await screen.findByText('Sri Lanka');
 
-    await fireEvent.press(screen.getByLabelText('Filter by Europe'));
+    await fireEvent.press(screen.getByLabelText('Filter by region'));
+    await fireEvent.press(screen.getByLabelText('Region Europe'));
+    await fireEvent.press(screen.getByText('Apply Filter'));
     expect(screen.queryByText('Sri Lanka')).toBeNull();
     expect(screen.getByText('France')).toBeTruthy();
 
