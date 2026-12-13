@@ -28,6 +28,10 @@ jest.mock('react-native-svg', () => {
     Defs: View,
     LinearGradient: View,
     Stop: View,
+    G: View,
+    Image: View,
+    Mask: View,
+    Rect: View,
   };
 });
 

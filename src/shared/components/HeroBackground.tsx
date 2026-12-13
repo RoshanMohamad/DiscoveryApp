@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import {
   Image,
   StyleSheet,
@@ -10,8 +10,12 @@ import LinearGradient from 'react-native-linear-gradient';
 import Svg, {
   Circle,
   Defs,
+  G,
+  Image as SvgImage,
   LinearGradient as SvgGradient,
+  Mask,
   Path,
+  Rect,
   Stop,
 } from 'react-native-svg';
 import { useTheme } from '../../theme';
@@ -94,6 +98,58 @@ const TwilightScene = () => (
   </Svg>
 );
 
+/** Where the bottom fade starts, as a fraction of the hero height. */
+const FADE_START = 0.55;
+
+/**
+ * Photo (and scrim) drawn through an SVG mask that goes from opaque to fully
+ * transparent at the bottom. Fading to transparent, rather than to a flat
+ * colour, lets whatever is behind the hero (the Screen's gradient) show
+ * through, so there is no visible seam where the hero ends.
+ */
+const FadedPhoto = ({
+  source,
+  scrim,
+  scrimColors,
+}: {
+  source: ImageSourcePropType;
+  scrim: boolean;
+  scrimColors: readonly [string, string];
+}) => {
+  // useId returns ":r0:"-style ids; colons break SVG url(#id) references.
+  const id = useId().replace(/:/g, '');
+  return (
+    <Svg style={styles.fill} width="100%" height="100%">
+      <Defs>
+        <SvgGradient id={`fade${id}`} x1="0" y1="0" x2="0" y2="1">
+          <Stop offset={FADE_START} stopColor="#FFFFFF" stopOpacity={1} />
+          <Stop offset={1} stopColor="#FFFFFF" stopOpacity={0} />
+        </SvgGradient>
+        <Mask id={`mask${id}`}>
+          <Rect width="100%" height="100%" fill={`url(#fade${id})`} />
+        </Mask>
+        {scrim ? (
+          <SvgGradient id={`scrim${id}`} x1="0" y1="0" x2="0" y2="1">
+            <Stop offset={0} stopColor={scrimColors[0]} />
+            <Stop offset={1} stopColor={scrimColors[1]} />
+          </SvgGradient>
+        ) : null}
+      </Defs>
+      <G mask={`url(#mask${id})`}>
+        <SvgImage
+          href={source}
+          width="100%"
+          height="100%"
+          preserveAspectRatio="xMidYMid slice"
+        />
+        {scrim ? (
+          <Rect width="100%" height="100%" fill={`url(#scrim${id})`} />
+        ) : null}
+      </G>
+    </Svg>
+  );
+};
+
 /** A photo with optional scrim and bottom fade; children sit on top of it. */
 export const HeroBackground = ({
   source,
@@ -105,6 +161,18 @@ export const HeroBackground = ({
   ...rest
 }: Props) => {
   const theme = useTheme();
+  if (fade && source && !twilight) {
+    return (
+      <View {...rest} style={[styles.root, style]}>
+        <FadedPhoto
+          source={source}
+          scrim={scrim}
+          scrimColors={theme.gradients.scrim}
+        />
+        {children}
+      </View>
+    );
+  }
   return (
     <View {...rest} style={[styles.root, style]}>
       {twilight || !source ? (

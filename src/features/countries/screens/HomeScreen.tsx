@@ -100,6 +100,7 @@ const makeStyles = (theme: Theme) =>
     },
     list: {
       paddingHorizontal: theme.spacing.lg,
+      paddingTop: theme.spacing.md,
       paddingBottom: theme.spacing.lg,
     },
     column: { gap: theme.spacing.md },
