@@ -5,6 +5,7 @@ import type { HomeStackScreenProps } from '../../../app/navigation/types';
 import { makeTestStore } from '../../../test/makeTestStore';
 import { mockFetch } from '../../../test/mockFetch';
 import { renderWithStore } from '../../../test/renderWithStore';
+import { signedIn } from '../../auth/authSlice';
 import { favouriteAdded } from '../../favourites/favouritesSlice';
 import { FavouritesScreen } from '../../favourites/screens/FavouritesScreen';
 import { CountryDetailsScreen } from './CountryDetailsScreen';
@@ -290,6 +291,14 @@ describe('FavouritesScreen', () => {
   it('lists only the saved countries', async () => {
     mockFetch([{ body: listBody }]);
     const store = makeTestStore();
+    store.dispatch(
+      signedIn({
+        id: 1,
+        username: 'emilys',
+        firstName: 'Emily',
+        lastName: 'J',
+      }),
+    );
     store.dispatch(favouriteAdded('FRA'));
     await renderWithStore(<FavouritesScreen {...tabProps} />, store);
 

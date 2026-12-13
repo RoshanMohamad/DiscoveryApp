@@ -1,32 +1,68 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import { signedIn, signedOut } from '../auth/authSlice';
 
 export type FavouritesState = {
-  /** ISO alpha-3 codes, in the order they were added. A list, never duplicated. */
-  codes: string[];
+  /**
+   * Each account's wishlist, keyed by username. Values are ISO alpha-3 codes
+   * in the order they were added, never duplicated.
+   */
+  byUser: Record<string, string[]>;
+  /** Whose list the add/remove/toggle actions edit. Null while signed out. */
+  activeUser: string | null;
 };
 
-const initialState: FavouritesState = { codes: [] };
+const initialState: FavouritesState = { byUser: {}, activeUser: null };
+
+/** The signed-in user's list, created on first write. Null when signed out. */
+const activeList = (state: FavouritesState): string[] | null => {
+  if (state.activeUser === null) {
+    return null;
+  }
+  state.byUser[state.activeUser] ??= [];
+  return state.byUser[state.activeUser];
+};
 
 const favouritesSlice = createSlice({
   name: 'favourites',
   initialState,
   reducers: {
     favouriteAdded: (state, action: PayloadAction<string>) => {
-      if (!state.codes.includes(action.payload)) {
-        state.codes.push(action.payload);
+      const codes = activeList(state);
+      if (codes && !codes.includes(action.payload)) {
+        codes.push(action.payload);
       }
     },
     favouriteRemoved: (state, action: PayloadAction<string>) => {
-      state.codes = state.codes.filter(code => code !== action.payload);
-    },
-    favouriteToggled: (state, action: PayloadAction<string>) => {
-      const index = state.codes.indexOf(action.payload);
-      if (index === -1) {
-        state.codes.push(action.payload);
-      } else {
-        state.codes.splice(index, 1);
+      const codes = activeList(state);
+      if (codes) {
+        const index = codes.indexOf(action.payload);
+        if (index !== -1) {
+          codes.splice(index, 1);
+        }
       }
     },
+    favouriteToggled: (state, action: PayloadAction<string>) => {
+      const codes = activeList(state);
+      if (!codes) {
+        return;
+      }
+      const index = codes.indexOf(action.payload);
+      if (index === -1) {
+        codes.push(action.payload);
+      } else {
+        codes.splice(index, 1);
+      }
+    },
+  },
+  // Follow the auth slice so each account only ever sees its own wishlist.
+  extraReducers: builder => {
+    builder
+      .addCase(signedIn, (state, action) => {
+        state.activeUser = action.payload.username;
+      })
+      .addCase(signedOut, state => {
+        state.activeUser = null;
+      });
   },
 });
 

@@ -16,7 +16,8 @@
 - Favourites survive logout on purpose (device wishlist, not account data). Change if you disagree.
 
 ## AI corrections
-(none yet. Add one line here each time you reject or change generated code.)
+(Add one line here each time you reject or change generated code.)
+- 13 Dec: Roshan noticed the generated favourites slice kept one list for everyone, so a second account saw the first account's favourites. It was changed to keep a list per user (see "Per-account favourites" below).
 
 ## Bugs the tests caught while building (useful for the video)
 - `login` mutation result (with tokens) was being kept in the Redux store. Found by the "no token in Redux state" test; fixed with `track: false`.
@@ -47,3 +48,10 @@
 - Accounts live in the Keychain (service `passport.auth.localAccounts`), not MMKV/Redux, because they contain a password. Login checks local accounts first; unknown usernames fall through to DummyJSON (`emilys`). A local username with a wrong password never falls through.
 - A local session stores a marker token `local:<username>` in the token Keychain entry; `restoreSession` sees the prefix and loads the profile locally instead of calling `/auth/me`.
 - Trade-off: accounts exist only on that phone/install. Passwords are stored plain inside the encrypted Keychain rather than hashed (hashing would mean a crypto library or hand-rolled SHA).
+
+## Per-account favourites (bug fix, 13 Dec)
+
+- Bug Roshan found: favourites were one shared list in MMKV, so logging into a second account showed the first account's wishlist.
+- Fix: `favouritesSlice` now stores `byUser` (username → codes) plus `activeUser`, which follows the auth slice's `signedIn` / `signedOut`. Selectors return only the active user's list; edits while signed out are ignored.
+- Keyed by username, not id: local accounts and DummyJSON users both have unique usernames, and a username is easy to read when inspecting storage.
+- redux-persist bumped to `version: 1` with a migration; the old shared list is dropped because it can't be traced to one account.
