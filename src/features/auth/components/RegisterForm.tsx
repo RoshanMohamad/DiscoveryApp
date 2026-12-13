@@ -93,8 +93,8 @@ export const RegisterForm = ({ onSubmit }: Props) => {
     resolver: zodResolver(registerSchema),
     defaultValues: {
       // The compact reference design asks only for account credentials. These
-      // defaults keep the simulated registration endpoint's required profile
-      // fields valid without adding two non-reference fields to the screen.
+      // defaults keep the required profile fields valid without adding two
+      // non-reference fields to the screen.
       firstName: 'Passport',
       lastName: 'Traveller',
       username: '',
@@ -141,7 +141,10 @@ export const RegisterForm = ({ onSubmit }: Props) => {
           ) : null}
         </View>
         <AppText variant="caption" muted style={styles.termsCopy}>
-          I agree to the <AppText variant="caption" style={styles.termsLink}>Terms & Privacy Policy</AppText>
+          I agree to the{' '}
+          <AppText variant="caption" style={styles.termsLink}>
+            Terms & Privacy Policy
+          </AppText>
         </AppText>
       </Pressable>
       <Button

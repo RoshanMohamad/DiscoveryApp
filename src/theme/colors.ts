@@ -8,6 +8,8 @@ export type ColorPalette = {
   textOnPrimary: string;
   primary: string;
   primaryMuted: string;
+  /** Light sage for links on top of photos (the normal primary is too dark there). */
+  linkOnImage: string;
   danger: string;
   success: string;
   favourite: string;
@@ -20,43 +22,46 @@ export type ColorPalette = {
   sheet: string;
 };
 
-// Indigo / violet palette, matching the design mock-ups. Flat colours only.
+// Sage / forest-green palette with a warm parcel-tan accent (from the
+// "A little closer" design reference). Flat colours only.
 export const lightColors: ColorPalette = {
-  background: '#F4F3FF',
+  background: '#F3F5EE',
   surface: '#FFFFFF',
-  surfaceAlt: '#ECEAFF',
-  border: '#D9D6F2',
-  text: '#16133A',
-  textMuted: '#5E5B85',
+  surfaceAlt: '#E6EDDD',
+  border: '#D3DEC8',
+  text: '#16382B',
+  textMuted: '#5A6F5F',
   textOnPrimary: '#FFFFFF',
-  primary: '#5B4BF5',
-  primaryMuted: '#E1DEFF',
-  danger: '#D93025',
-  success: '#1E8E3E',
-  favourite: '#E8384F',
-  overlay: 'rgba(10, 8, 40, 0.45)',
+  primary: '#2F6B47',
+  primaryMuted: '#DCE8D2',
+  linkOnImage: '#CFE6C0',
+  danger: '#C62828',
+  success: '#2E7D32',
+  favourite: '#E0464F',
+  overlay: 'rgba(14, 32, 22, 0.45)',
   glass: 'rgba(255, 255, 255, 0.72)',
-  glassBorder: 'rgba(91, 75, 245, 0.20)',
+  glassBorder: 'rgba(47, 107, 71, 0.18)',
   sheet: 'rgba(255, 255, 255, 0.97)',
 };
 
 export const darkColors: ColorPalette = {
-  background: '#080722',
-  surface: '#1A1850',
-  surfaceAlt: '#262470',
-  border: '#3B3984',
-  text: '#F4F3FF',
-  textMuted: '#B2B0DD',
+  background: '#0B1611',
+  surface: '#15261D',
+  surfaceAlt: '#1E3328',
+  border: '#2E4A3B',
+  text: '#EEF3E8',
+  textMuted: '#A9BBA9',
   textOnPrimary: '#FFFFFF',
-  primary: '#6C5CFF',
-  primaryMuted: '#34308F',
-  danger: '#FF6B7A',
-  success: '#4CC774',
-  favourite: '#FF4D6D',
-  overlay: 'rgba(5, 4, 25, 0.7)',
+  primary: '#3F8A5A',
+  primaryMuted: '#1F3D2C',
+  linkOnImage: '#CFE6C0',
+  danger: '#FF7A6B',
+  success: '#6CCB86',
+  favourite: '#FF5A64',
+  overlay: 'rgba(4, 12, 8, 0.7)',
   glass: 'rgba(255, 255, 255, 0.07)',
-  glassBorder: 'rgba(255, 255, 255, 0.16)',
-  sheet: 'rgba(24, 21, 82, 0.97)',
+  glassBorder: 'rgba(220, 240, 220, 0.16)',
+  sheet: 'rgba(18, 36, 27, 0.97)',
 };
 
 /** "#RRGGBB" + alpha -> "rgba(r, g, b, a)". Used to fade images into the screen background. */
@@ -70,12 +75,12 @@ export const withAlpha = (hex: string, alpha: number): string => {
 
 /** Brand gradient for primary buttons (two stops, left -> right). */
 export const primaryGradient = {
-  light: ['#7A6CFF', '#5B4BF5'],
-  dark: ['#8576FF', '#5B4BF5'],
+  light: ['#3F8A5A', '#1E4A34'],
+  dark: ['#3F8A5A', '#1E4A34'],
 } as const;
 
 /** Page background: a soft diagonal wash instead of one flat colour. */
 export const screenGradient = {
-  light: ['#F4F3FF', '#E7E3FF', '#F4F3FF'],
-  dark: ['#080722', '#15124F', '#0B0A2C'],
+  light: ['#F6F7F1', '#EDF2E6', '#F3F5EE'],
+  dark: ['#0B1611', '#16301F', '#0D1A13'],
 } as const;

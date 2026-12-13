@@ -1,7 +1,8 @@
 import { makeTestStore } from '../../test/makeTestStore';
 import { mockFetch } from '../../test/mockFetch';
 import { pendingLinkStored } from '../share/pendingLinkSlice';
-import { restoreSession, signIn, signOut } from './authThunks';
+import { registerAccount, restoreSession, signIn, signOut } from './authThunks';
+import { clearLocalAccounts } from './services/localAccounts';
 import { clearTokens, getTokens, saveTokens } from './services/tokenStorage';
 
 jest.mock('../../app/config', () => ({
@@ -146,6 +147,102 @@ describe('restoreSession', () => {
     expect(await getTokens()).not.toBeNull();
     expect(store.getState().auth.user).toBeNull();
     expect(store.getState().auth.isRestoring).toBe(false);
+  });
+});
+
+describe('local accounts (register on this phone)', () => {
+  const newUser = {
+    firstName: 'Passport',
+    lastName: 'Traveller',
+    username: 'roshan',
+    email: 'roshan@example.com',
+    password: 'secret1',
+  };
+
+  beforeEach(async () => {
+    await clearLocalAccounts();
+  });
+
+  it('lets a newly registered user log in without calling the API', async () => {
+    const { fn } = mockFetch([]);
+    const store = makeTestStore();
+
+    const registered = await store.dispatch(registerAccount(newUser));
+    expect(registerAccount.fulfilled.match(registered)).toBe(true);
+
+    await store.dispatch(signIn({ username: 'Roshan', password: 'secret1' }));
+
+    expect(fn).not.toHaveBeenCalled();
+    expect(store.getState().auth.user?.username).toBe('roshan');
+    expect(JSON.stringify(store.getState())).not.toContain('secret1');
+  });
+
+  it('rejects a duplicate username', async () => {
+    const store = makeTestStore();
+    await store.dispatch(registerAccount(newUser));
+
+    const again = await store.dispatch(
+      registerAccount({ ...newUser, username: 'ROSHAN' }),
+    );
+
+    expect(registerAccount.rejected.match(again)).toBe(true);
+    expect(again.payload).toBe('That username is already taken.');
+  });
+
+  it('rejects a wrong password and never falls through to DummyJSON', async () => {
+    const { fn } = mockFetch([]);
+    const store = makeTestStore();
+    await store.dispatch(registerAccount(newUser));
+
+    const result = await store.dispatch(
+      signIn({ username: 'roshan', password: 'nope-nope' }),
+    );
+
+    expect(signIn.rejected.match(result)).toBe(true);
+    expect(result.payload).toBe('Invalid credentials');
+    expect(fn).not.toHaveBeenCalled();
+    expect(store.getState().auth.user).toBeNull();
+  });
+
+  it('restores a local session on the next launch without /auth/me', async () => {
+    const first = makeTestStore();
+    await first.dispatch(registerAccount(newUser));
+    await first.dispatch(signIn({ username: 'roshan', password: 'secret1' }));
+
+    const { fn } = mockFetch([]);
+    const relaunched = makeTestStore();
+    await relaunched.dispatch(restoreSession());
+
+    expect(fn).not.toHaveBeenCalled();
+    expect(relaunched.getState().auth.user?.username).toBe('roshan');
+    expect(relaunched.getState().auth.isRestoring).toBe(false);
+  });
+
+  it('shows the username for older accounts saved as "Passport Traveller"', async () => {
+    const store = makeTestStore();
+    await store.dispatch(
+      registerAccount({
+        ...newUser,
+        firstName: 'Passport',
+        lastName: 'Traveller',
+      }),
+    );
+
+    await store.dispatch(signIn({ username: 'roshan', password: 'secret1' }));
+
+    expect(store.getState().auth.user?.firstName).toBe('roshan');
+    expect(store.getState().auth.user?.lastName).toBe('');
+  });
+
+  it('keeps the account after logout so the user can log in again', async () => {
+    const store = makeTestStore();
+    await store.dispatch(registerAccount(newUser));
+    await store.dispatch(signIn({ username: 'roshan', password: 'secret1' }));
+    await store.dispatch(signOut());
+    expect(store.getState().auth.user).toBeNull();
+
+    await store.dispatch(signIn({ username: 'roshan', password: 'secret1' }));
+    expect(store.getState().auth.user?.username).toBe('roshan');
   });
 });
 

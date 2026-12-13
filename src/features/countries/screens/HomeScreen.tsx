@@ -11,10 +11,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppSelector } from '../../../app/hooks';
 import { images } from '../../../assets/images';
 import { ROUTES } from '../../../app/navigation/routes';
-import type { HomeStackScreenProps } from '../../../app/navigation/types';
 import type { AppStackParamList } from '../../../app/navigation/types';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { AccentBar } from '../../../shared/components/AccentBar';
 import { AppText } from '../../../shared/components/AppText';
 import { BrandLogo } from '../../../shared/components/BrandLogo';
 import { HeroBackground } from '../../../shared/components/HeroBackground';
@@ -27,7 +27,6 @@ import { getErrorMessage } from '../../../shared/utils/errors';
 import { showNotAvailable } from '../../../shared/utils/notAvailable';
 import { spacing, useTheme, type Theme } from '../../../theme';
 import { CountryCard } from '../components/CountryCard';
-import { RegionChips } from '../components/RegionChips';
 import { RegionFilterSheet } from '../components/RegionFilterSheet';
 import { useGetCountriesQuery } from '../countriesApi';
 import { ALL_REGIONS } from '../regionIcons';
@@ -35,7 +34,7 @@ import type { Country } from '../types';
 
 /** Two columns from tablet width upwards. */
 const TABLET_BREAKPOINT = 600;
-const HERO_HEIGHT = 250;
+const HERO_HEIGHT = 270;
 
 const separatorStyles = StyleSheet.create({
   separator: { height: spacing.md },
@@ -51,7 +50,9 @@ const makeStyles = (theme: Theme) =>
       flex: 1,
       justifyContent: 'space-between',
       paddingHorizontal: theme.spacing.lg,
-      paddingBottom: theme.spacing.sm,
+      // The search row overlaps the hero by `spacing.xl`; this keeps the
+      // greeting clear of it.
+      paddingBottom: theme.spacing.xl + theme.spacing.md,
     },
     topRow: {
       flexDirection: 'row',
@@ -65,6 +66,16 @@ const makeStyles = (theme: Theme) =>
       justifyContent: 'center',
       marginRight: -theme.spacing.sm,
     },
+    bellDot: {
+      position: 'absolute',
+      top: theme.spacing.sm,
+      right: theme.spacing.sm + theme.spacing.xs,
+      width: 10,
+      height: 10,
+      borderRadius: theme.radius.pill,
+      backgroundColor: theme.colors.favourite,
+    },
+    accent: { marginTop: theme.spacing.sm },
     searchRow: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -87,7 +98,11 @@ const makeStyles = (theme: Theme) =>
       borderColor: theme.colors.primary,
       backgroundColor: theme.colors.primaryMuted,
     },
-    list: { paddingHorizontal: theme.spacing.lg, paddingBottom: theme.spacing.lg },
+    list: {
+      paddingHorizontal: theme.spacing.lg,
+      paddingTop: theme.spacing.md,
+      paddingBottom: theme.spacing.lg,
+    },
     column: { gap: theme.spacing.md },
     cell: { flex: 1 },
   });
@@ -104,7 +119,8 @@ const matchesSearch = (country: Country, query: string): boolean => {
 };
 
 export const HomeScreen = () => {
-  const navigation = useNavigation<NativeStackNavigationProp<AppStackParamList>>();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<AppStackParamList>>();
   const theme = useTheme();
   const styles = useMemo(() => makeStyles(theme), [theme]);
   const insets = useSafeAreaInsets();
@@ -188,7 +204,7 @@ export const HomeScreen = () => {
           style={[styles.header, { paddingTop: insets.top + theme.spacing.sm }]}
         >
           <View style={styles.topRow}>
-            <BrandLogo tone="onImage" />
+            <BrandLogo tone="onImage" tile />
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Notifications"
@@ -200,6 +216,7 @@ export const HomeScreen = () => {
                 size={theme.iconSize.lg}
                 color={theme.colors.textOnPrimary}
               />
+              <View style={styles.bellDot} />
             </Pressable>
           </View>
           <View>
@@ -207,6 +224,7 @@ export const HomeScreen = () => {
               {firstName ? `Hello, ${firstName} 👋` : 'Explore'}
             </AppText>
             <AppText muted>Where to next?</AppText>
+            <AccentBar style={styles.accent} />
           </View>
         </View>
       </HeroBackground>
@@ -238,11 +256,6 @@ export const HomeScreen = () => {
               />
             </Pressable>
           </View>
-          <RegionChips
-            regions={regions}
-            selected={region}
-            onSelect={setRegion}
-          />
           <RegionFilterSheet
             visible={sheetOpen}
             regions={regions}

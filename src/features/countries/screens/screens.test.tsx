@@ -43,20 +43,22 @@ const listBody = {
 };
 
 // Screens only use navigate/goBack/popTo from navigation, so a stub is enough.
-const navigation = {
+const mockNavigation = {
   navigate: jest.fn(),
   goBack: jest.fn(),
   popTo: jest.fn(),
 };
 
-const homeProps = {
-  navigation,
-  route: { key: 'h', name: ROUTES.Home },
-} as unknown as HomeStackScreenProps<typeof ROUTES.Home>;
+// Home and Favourites read navigation from the useNavigation() hook, and these
+// tests render them without a NavigationContainer, so hand them the stub.
+jest.mock('@react-navigation/native', () => ({
+  ...jest.requireActual('@react-navigation/native'),
+  useNavigation: () => mockNavigation,
+}));
 
 const detailsProps = (code: string) =>
   ({
-    navigation,
+    navigation: mockNavigation,
     route: { key: 'd', name: ROUTES.CountryDetails, params: { code } },
   } as unknown as HomeStackScreenProps<typeof ROUTES.CountryDetails>);
 
@@ -65,7 +67,7 @@ beforeEach(() => jest.clearAllMocks());
 describe('HomeScreen', () => {
   it('shows a loading state, then country cards with region / capital / population', async () => {
     mockFetch([{ body: listBody, delayMs: 50 }]);
-    await renderWithStore(<HomeScreen {...homeProps} />);
+    await renderWithStore(<HomeScreen />);
 
     expect(screen.getByLabelText('Loading countries…')).toBeTruthy();
     expect(await screen.findByText('Sri Lanka')).toBeTruthy();
@@ -85,28 +87,33 @@ describe('HomeScreen', () => {
       type: 'auth/signedIn',
       payload: { id: 1, username: 'e', firstName: 'Emily', lastName: 'J' },
     });
-    await renderWithStore(<HomeScreen {...homeProps} />, store);
+    await renderWithStore(<HomeScreen />, store);
     expect(await screen.findByText(/Hello, Emily/)).toBeTruthy();
   });
 
   it('filters by region and opens a country by its code only', async () => {
     mockFetch([{ body: listBody }]);
-    await renderWithStore(<HomeScreen {...homeProps} />);
+    await renderWithStore(<HomeScreen />);
     await screen.findByText('Sri Lanka');
 
-    await fireEvent.press(screen.getByLabelText('Filter by Europe'));
+    await fireEvent.press(screen.getByLabelText('Filter by region'));
+    await fireEvent.press(screen.getByLabelText('Region Europe'));
+    await fireEvent.press(screen.getByText('Apply Filter'));
     expect(screen.queryByText('Sri Lanka')).toBeNull();
     expect(screen.getByText('France')).toBeTruthy();
 
     await fireEvent.press(screen.getByLabelText(/^France\./));
-    expect(navigation.navigate).toHaveBeenCalledWith(ROUTES.CountryDetails, {
-      code: 'FRA',
-    });
+    expect(mockNavigation.navigate).toHaveBeenCalledWith(
+      ROUTES.CountryDetails,
+      {
+        code: 'FRA',
+      },
+    );
   });
 
   it('searches by country name or capital', async () => {
     mockFetch([{ body: listBody }]);
-    await renderWithStore(<HomeScreen {...homeProps} />);
+    await renderWithStore(<HomeScreen />);
     await screen.findByText('Sri Lanka');
 
     await fireEvent.changeText(
@@ -133,7 +140,7 @@ describe('HomeScreen', () => {
 
   it('filters through the region sheet only after Apply Filter', async () => {
     mockFetch([{ body: listBody }]);
-    await renderWithStore(<HomeScreen {...homeProps} />);
+    await renderWithStore(<HomeScreen />);
     await screen.findByText('Sri Lanka');
 
     await fireEvent.press(screen.getByLabelText('Filter by region'));
@@ -151,7 +158,7 @@ describe('HomeScreen', () => {
       new TypeError('Network request failed'),
       { body: listBody },
     ]);
-    await renderWithStore(<HomeScreen {...homeProps} />);
+    await renderWithStore(<HomeScreen />);
 
     expect(
       await screen.findByText(
@@ -166,7 +173,7 @@ describe('HomeScreen', () => {
 
   it('shows an empty state when the API returns no countries', async () => {
     mockFetch([{ body: { data: { objects: [], meta: { more: false } } } }]);
-    await renderWithStore(<HomeScreen {...homeProps} />);
+    await renderWithStore(<HomeScreen />);
     expect(await screen.findByText('No countries found')).toBeTruthy();
   });
 });
@@ -219,7 +226,7 @@ describe('CountryDetailsScreen', () => {
     expect(screen.getByLabelText('Add Sri Lanka to favourites')).toBeTruthy();
 
     await fireEvent.press(screen.getByLabelText('Go back'));
-    expect(navigation.goBack).toHaveBeenCalled();
+    expect(mockNavigation.goBack).toHaveBeenCalled();
   });
 
   it('opens the share sheet with the deep link and a Copy button', async () => {
@@ -251,7 +258,7 @@ describe('CountryDetailsScreen', () => {
     expect(fn).not.toHaveBeenCalled();
 
     await fireEvent.press(screen.getByText('Back to countries'));
-    expect(navigation.popTo).toHaveBeenCalledWith(ROUTES.Home);
+    expect(mockNavigation.popTo).toHaveBeenCalledWith(ROUTES.Home);
   });
 
   it('shows not-found when the API has no such country', async () => {
@@ -269,7 +276,7 @@ describe('CountryDetailsScreen', () => {
 
 describe('FavouritesScreen', () => {
   const tabProps = {
-    navigation,
+    navigation: mockNavigation,
     route: { key: 'f', name: ROUTES.FavouritesTab },
   } as unknown as React.ComponentProps<typeof FavouritesScreen>;
 

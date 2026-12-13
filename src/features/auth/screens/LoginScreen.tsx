@@ -8,7 +8,7 @@ import { AppText } from '../../../shared/components/AppText';
 import { Banner } from '../../../shared/components/Banner';
 import { Button } from '../../../shared/components/Button';
 import { GoogleIcon } from '../../../shared/components/GoogleIcon';
-import { HeroBackground } from '../../../shared/components/HeroBackground';
+import { AuthBackdrop } from '../../../shared/components/AuthBackdrop';
 import { showNotAvailable } from '../../../shared/utils/notAvailable';
 import { useTheme, type Theme } from '../../../theme';
 import { AuthHero } from '../components/AuthHero';
@@ -18,7 +18,6 @@ import type { LoginValues } from '../schemas';
 
 const makeStyles = (theme: Theme) =>
   StyleSheet.create({
-    background: { flex: 1 },
     content: {
       paddingHorizontal: theme.spacing.lg,
       paddingBottom: theme.spacing.xl,
@@ -75,7 +74,7 @@ export const LoginScreen = ({
   };
 
   return (
-    <HeroBackground source={images.night} scrim style={styles.background}>
+    <AuthBackdrop source={images.night}>
       <ScrollView
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
@@ -119,13 +118,16 @@ export const LoginScreen = ({
               onPress={() => navigation.navigate(ROUTES.Register)}
               style={styles.link}
             >
-              <AppText variant="label" style={{ color: theme.colors.primary }}>
+              <AppText
+                variant="label"
+                style={{ color: theme.colors.linkOnImage }}
+              >
                 Create one
               </AppText>
             </Pressable>
           </View>
         </View>
       </ScrollView>
-    </HeroBackground>
+    </AuthBackdrop>
   );
 };

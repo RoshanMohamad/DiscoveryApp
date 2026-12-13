@@ -28,6 +28,10 @@ jest.mock('react-native-svg', () => {
     Defs: View,
     LinearGradient: View,
     Stop: View,
+    G: View,
+    Image: View,
+    Mask: View,
+    Rect: View,
   };
 });
 
@@ -37,15 +41,20 @@ jest.mock('@react-native-clipboard/clipboard', () => ({
 }));
 
 jest.mock('react-native-keychain', () => {
-  let stored = false;
+  // One slot per Keychain `service`, like the real thing.
+  const slots = new Map();
+  const keyOf = options => (options && options.service) || 'default';
   return {
-    setGenericPassword: jest.fn(async (username, password) => {
-      stored = { username, password, service: 'test' };
-      return stored;
+    setGenericPassword: jest.fn(async (username, password, options) => {
+      const entry = { username, password, service: keyOf(options) };
+      slots.set(keyOf(options), entry);
+      return entry;
     }),
-    getGenericPassword: jest.fn(async () => stored),
-    resetGenericPassword: jest.fn(async () => {
-      stored = false;
+    getGenericPassword: jest.fn(
+      async options => slots.get(keyOf(options)) ?? false,
+    ),
+    resetGenericPassword: jest.fn(async options => {
+      slots.delete(keyOf(options));
       return true;
     }),
   };

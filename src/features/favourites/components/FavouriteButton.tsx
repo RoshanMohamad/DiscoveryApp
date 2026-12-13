@@ -4,6 +4,7 @@ import Feather from '@react-native-vector-icons/feather';
 import Svg, { Path } from 'react-native-svg';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { useTheme, type Theme } from '../../../theme';
+import { withAlpha } from '../../../theme/colors';
 import { favouriteToggled } from '../favouritesSlice';
 import { selectIsFavourite } from '../selectors';
 
@@ -32,6 +33,12 @@ const makeStyles = (theme: Theme) =>
       borderRadius: theme.radius.pill,
       backgroundColor: theme.colors.overlay,
     },
+    // Plain (list card) heart sits in a round tinted disc, pink when saved.
+    disc: {
+      borderRadius: theme.radius.pill,
+      backgroundColor: theme.colors.glass,
+    },
+    discSaved: { backgroundColor: withAlpha(theme.colors.favourite, 0.18) },
   });
 
 /** Heart toggle used on both the country card and the Details screen. */
@@ -53,7 +60,12 @@ export const FavouriteButton = ({ code, name, tone = 'plain' }: Props) => {
       accessibilityState={{ selected: isFavourite }}
       hitSlop={theme.spacing.sm}
       onPress={() => dispatch(favouriteToggled(code))}
-      style={[styles.button, tone === 'overlay' && styles.overlay]}
+      style={[
+        styles.button,
+        tone === 'overlay' && styles.overlay,
+        tone === 'plain' && styles.disc,
+        tone === 'plain' && isFavourite && styles.discSaved,
+      ]}
     >
       {isFavourite ? (
         <Svg width={HEART_SIZE} height={HEART_SIZE} viewBox="0 0 24 24">

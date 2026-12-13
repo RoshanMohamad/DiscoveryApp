@@ -46,9 +46,11 @@ const styles = StyleSheet.create({
 const Separator = () => <View style={styles.separator} />;
 
 /** The travel wishlist. Reads the already-cached list, so no extra requests. */
-export const FavouritesScreen = ({
-}: AppTabScreenProps<typeof ROUTES.FavouritesTab>) => {
-  const navigation = useNavigation<NativeStackNavigationProp<AppStackParamList>>();
+export const FavouritesScreen = ({}: AppTabScreenProps<
+  typeof ROUTES.FavouritesTab
+>) => {
+  const navigation =
+    useNavigation<NativeStackNavigationProp<AppStackParamList>>();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const codes = useAppSelector(selectFavouriteCodes);
@@ -62,8 +64,7 @@ export const FavouritesScreen = ({
   }, [codes, data]);
 
   const openCountry = useCallback(
-    (code: string) =>
-      navigation.navigate(ROUTES.CountryDetails, { code }),
+    (code: string) => navigation.navigate(ROUTES.CountryDetails, { code }),
     [navigation],
   );
 

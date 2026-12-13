@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet } from 'react-native';
 import Feather from '@react-native-vector-icons/feather';
+import LinearGradient from 'react-native-linear-gradient';
 import { useTheme, type Theme } from '../../../theme';
 import { AppText } from '../../../shared/components/AppText';
 import { ALL_REGIONS, iconForRegion } from '../regionIcons';
@@ -29,7 +30,21 @@ const makeStyles = (theme: Theme) =>
       alignItems: 'center',
       justifyContent: 'center',
       gap: theme.spacing.xs,
+      overflow: 'hidden',
     },
+    // Selected chip: brand gradient (drawn behind the label) plus a soft glow.
+    selected: {
+      borderColor: theme.colors.primary,
+      shadowColor: theme.colors.primary,
+      shadowOpacity: 0.6,
+      shadowRadius: 10,
+      elevation: 6,
+    },
+    unselected: {
+      backgroundColor: theme.colors.glass,
+      borderColor: theme.colors.glassBorder,
+    },
+    gradient: StyleSheet.absoluteFill,
   });
 
 /** Horizontal region filter ("All" + one chip per region found in the data). */
@@ -57,16 +72,18 @@ export const RegionChips = ({ regions, selected, onSelect }: Props) => {
             onPress={() => onSelect(region)}
             style={[
               styles.chip,
-              {
-                backgroundColor: isSelected
-                  ? theme.colors.primary
-                  : theme.colors.glass,
-                borderColor: isSelected
-                  ? theme.colors.primary
-                  : theme.colors.glassBorder,
-              },
+              isSelected ? styles.selected : styles.unselected,
             ]}
           >
+            {isSelected ? (
+              <LinearGradient
+                colors={[...theme.gradients.primary]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.gradient}
+                pointerEvents="none"
+              />
+            ) : null}
             <Feather
               name={iconForRegion(region)}
               size={theme.iconSize.md}

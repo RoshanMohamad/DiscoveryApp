@@ -6,7 +6,6 @@ import { getTokens, saveTokens } from './services/tokenStorage';
 const AUTH_PATHS = {
   login: '/auth/login',
   me: '/auth/me',
-  register: '/users/add',
   refresh: '/auth/refresh',
 } as const;
 
@@ -27,14 +26,6 @@ export type LoginResponse = {
   refreshToken: string;
 };
 
-export type RegisterRequest = {
-  firstName: string;
-  lastName: string;
-  username: string;
-  email: string;
-  password: string;
-};
-
 export type MeResponse = {
   id: number;
   username: string;
@@ -49,14 +40,6 @@ export const authApi = api.injectEndpoints({
     login: build.mutation<LoginResponse, LoginRequest>({
       query: body => ({
         url: `${AUTH_BASE_URL}${AUTH_PATHS.login}`,
-        method: 'POST',
-        body,
-      }),
-    }),
-    /** DummyJSON registration is simulated: it returns a fake user only. */
-    register: build.mutation<{ id: number }, RegisterRequest>({
-      query: body => ({
-        url: `${AUTH_BASE_URL}${AUTH_PATHS.register}`,
         method: 'POST',
         body,
       }),
@@ -115,5 +98,3 @@ export const authApi = api.injectEndpoints({
     }),
   }),
 });
-
-export const { useRegisterMutation } = authApi;

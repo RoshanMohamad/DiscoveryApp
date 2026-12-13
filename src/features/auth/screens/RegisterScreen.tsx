@@ -5,9 +5,9 @@ import type { AuthScreenProps } from '../../../app/navigation/types';
 import { images } from '../../../assets/images';
 import { Banner } from '../../../shared/components/Banner';
 import { HeroBackground } from '../../../shared/components/HeroBackground';
-import { getErrorMessage } from '../../../shared/utils/errors';
 import { useTheme, type Theme } from '../../../theme';
-import { useRegisterMutation } from '../authApi';
+import { useAppDispatch } from '../../../app/hooks';
+import { registerAccount } from '../authThunks';
 import { AuthHero } from '../components/AuthHero';
 import { RegisterForm } from '../components/RegisterForm';
 import type { RegisterValues } from '../schemas';
@@ -26,7 +26,7 @@ export const RegisterScreen = ({
 }: AuthScreenProps<typeof ROUTES.Register>) => {
   const theme = useTheme();
   const styles = useMemo(() => makeStyles(theme), [theme]);
-  const [register] = useRegisterMutation();
+  const dispatch = useAppDispatch();
   const [error, setError] = useState<string | null>(null);
 
   const handleRegister = async ({
@@ -34,13 +34,16 @@ export const RegisterScreen = ({
     ...body
   }: RegisterValues) => {
     setError(null);
-    try {
-      await register(body).unwrap();
-      // DummyJSON can't really log this user in, so send them to Login.
-      navigation.navigate(ROUTES.Login, { registered: true });
-    } catch (e) {
-      setError(getErrorMessage(e));
+    // The form has no name fields, so greet people by their username.
+    const result = await dispatch(
+      registerAccount({ ...body, firstName: body.username, lastName: '' }),
+    );
+    if (registerAccount.rejected.match(result)) {
+      setError(result.payload ?? 'Could not create the account.');
+      return;
     }
+    // The account now exists on this phone, so the new user can log in.
+    navigation.navigate(ROUTES.Login, { registered: true });
   };
 
   return (
@@ -51,7 +54,7 @@ export const RegisterScreen = ({
       >
         <AuthHero
           title="Create Account"
-          subtitle="It's just a simulation."
+          subtitle="Start building your travel wishlist."
           onBack={() => navigation.goBack()}
         />
         <View style={styles.content}>
